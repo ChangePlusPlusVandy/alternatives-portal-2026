@@ -19,6 +19,8 @@ Rows on these forms are not fixed. The PAR comes in a 16-grant-row and a 6-grant
 
 ## PAR
 
+PAR was stopped on 2026-11-18 (`docs/SPEC.md` section 3). These samples stay as a record.
+
 | File                  | What it is                                                                                                                                                                                                                 |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `par/par-blank.xlsx`  | The workbook each employee fills out, one tab per PAR period. Tabs through July use a long layout with 16 grant rows; tabs from August use a short one with 6. Name, job title, period end date, grants, and hours cleared |
@@ -36,7 +38,7 @@ On the real forms each grant row is labeled with the grant name, contract number
 | `procurement/supply-order-form-filled.pdf`             | The same form exported to PDF and signed by the supervisor. Items are a mix of product titles and links                                                                                                                                                    |
 | `procurement/vendor-payment-request-blank.xlsx`        | The VPR (Vendor Payment Request). Coded by grant, program, sub-program, and G/L. Signed by manager and director                                                                                                                                            |
 | `procurement/vendor-payment-request-packet-filled.pdf` | The combined PDF for one Amazon order, in this order: the director-signed VPR, the Amazon invoice (3 pages), and the supervisor-signed supply order form (2 pages). The supply form here is an older version: vendor marked with an "x" and a price column |
-| `procurement/credit-card-charge-request-blank.xlsx`    | Request to pay with the company credit card. One form per transaction; manager and cardholder approve the purchase and coding before it is made. Not in `docs/SPEC.md` yet                                                                                 |
+| `procurement/credit-card-charge-request-blank.xlsx`    | Request to pay with the company credit card. One form per transaction; manager and cardholder approve the purchase and coding before it is made. Takes the VPR's place in the packet for card orders                                                       |
 | `procurement/credit-card-charge-request-filled.pdf`    | A scanned, hand-filled copy of an older version of that form, coded by grant, program, sub-program, and GL code, followed by the store receipt. The receipt is a fake stand-in                                                                             |
 
 In the packet, the supply order form's class and contract are the same numbers as the VPR's program and grant.

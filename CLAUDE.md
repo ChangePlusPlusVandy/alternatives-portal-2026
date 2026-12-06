@@ -6,13 +6,14 @@ Instructions for AI coding agents working in this repo. Humans: start with `READ
 
 ## What this project is
 
-An internal web app for **Alternatives**, a youth-services nonprofit, built by Change++ at Vanderbilt. Three tools in one app, in priority order:
+An internal web app for **Alternatives**, a youth-services nonprofit, built by Change++ at Vanderbilt. Two active tools in one app, in priority order:
 
-1. **PAR tool**: builds each employee's semi-monthly Personnel Activity Report from their reported hours and grant allocations, collects employee and supervisor signatures, and tracks who hasn't signed. Funders audit these.
-2. **Procurement**: replaces the paper supply order form and the spreadsheet behind it.
-3. **Resources**: a central page of internal links, forms, and documents.
+1. **Procurement**: tracks each supply order from request to signed payment packet. Replaces the paper supply order form, the Google Form behind it, and the PDFs assembled by hand. The team also calls it "inventory". It tracks orders, not stock.
+2. **Resources**: a central page of internal links, forms, and documents.
 
-- **What to build, and what the words mean:** `docs/SPEC.md`. Read the relevant section before touching PAR or procurement logic. Grant and payroll terms are easy to get subtly wrong.
+**PAR is stopped** (2026-11-18, the client's call). It built each employee's semi-monthly Personnel Activity Report and collected signatures. Its code (`src/lib/par/`), spec (`docs/SPEC.md` section 3), and samples (`docs/samples/par/`) stay as a record. Leave them as they are, put new work in procurement or resources, and ask before changing or reusing anything PAR.
+
+- **What to build, and what the words mean:** `docs/SPEC.md`. Read the relevant section before touching procurement logic. The codes and form names are easy to get subtly wrong.
 - **Work items:** Linear. Branches, commits, and PRs reference the issue key (e.g. `ALT-6`).
 - **The real forms:** `docs/samples/`. Anonymized copies of what the app replaces.
 
@@ -48,7 +49,6 @@ Before saying a task is done, run `lint`, `typecheck`, and `test`. CI runs these
 ```
 src/
   app/                  # routes (App Router). One folder per tool:
-    par/
     procurement/
     resources/
   components/
@@ -57,9 +57,9 @@ src/
     <shared>.tsx        # components used by more than one tool, e.g. signature-pad.tsx
   lib/
     supabase/           # Supabase clients (server + browser). The only place clients are created
-    par/                # PAR business logic (period math, hour splitting). Pure functions + tests
-    procurement/        # procurement business logic
-    pdf/                # PDF utilities shared by PAR export and procurement
+    procurement/        # procurement business logic. Pure functions + tests
+    pdf/                # PDF utilities: form renderers and the packet merge
+    par/                # stopped. PAR period math and hour splitting, kept as a record
     validation/         # zod schemas shared by forms and server actions
 supabase/
   migrations/           # SQL migrations, append-only
@@ -74,26 +74,25 @@ Create folders when you first need them. A stub file whose only line is a Linear
 
 - **Server-first.** Pages are React Server Components by default. Add `"use client"` only for interactivity (forms, signature pad).
 - **Mutations go through Server Actions.** Validate every input with a zod schema from `lib/validation/` before touching the database.
-- **Business logic lives in `lib/`, not in components.** Anything involving hours, dates, periods, or percentages is a pure function in `lib/par/` with unit tests.
+- **Business logic lives in `lib/`, not in components.** Anything involving codes, money, dates, or order status is a pure function in `lib/procurement/` with unit tests.
 - **Security lives in the database.** Every table has Row Level Security. Hiding a button in the UI is not access control.
 
 ### Roles
 
-| Role         | Can                                                                               |
-| ------------ | --------------------------------------------------------------------------------- |
-| `employee`   | enter own hours, sign own PARs, request supplies, view resources                  |
-| `supervisor` | everything employee can, plus co-sign their team's PARs and supply requests       |
-| `admin`      | everything, including grants, allocations, users, all PARs, all orders, resources |
+| Role         | Can                                                             |
+| ------------ | --------------------------------------------------------------- |
+| `employee`   | request supplies, see own orders, view resources                |
+| `supervisor` | everything employee can, plus sign their team's supply requests |
+| `admin`      | everything, including users, all orders, resources              |
 
-Roles are stored on the user's profile row and enforced with RLS policies. The list of roles is not final; see `docs/SPEC.md` section 2.
+Roles are stored on the user's profile row and enforced with RLS policies. The list of roles is not final: the front desk and the director may need their own. See `docs/SPEC.md` section 2.
 
 ### Data model (draft)
 
-- **PAR:** `profiles` (user + role + supervisor), `grants`, `allocations` (profile × grant × percent, with effective dates), `pars` (one per person per period: reported total hours, status, signature image paths, signed timestamps), `par_lines` (par × grant × day × hours: the generated grid)
-- **Procurement:** `orders` (requester, vendor, class, contract, GL code, status), `order_items` (link, quantity)
+- **Shared:** `profiles` (user + role + supervisor)
+- **Procurement:** `orders` (requester, vendor, needed-by date, PO number, status), `order_items` (link, quantity, class, contract, GL code). Codes sit on the item because one request can charge several grants.
 - **Resources:** `resources` (title, url or file path, category)
-
-The grid is stored per day per grant so a signed PAR can be reproduced exactly. Never store or report hours by pay period. See `docs/SPEC.md` for why.
+- **PAR (stopped):** `grants`, `allocations` (profile × grant × percent, with effective dates), `pars` (one per person per period: reported total hours, status, signature image paths, signed timestamps), `par_lines` (par × grant × day × hours: the generated grid). The grid is stored per day per grant so a signed PAR can be reproduced exactly. Never store or report hours by pay period. See `docs/SPEC.md` for why.
 
 ## Rules for agents
 
@@ -128,7 +127,7 @@ The grid is stored per day per grant so a signed PAR can be reproduced exactly. 
 
 ### Tests
 
-- Any logic touching hours, dates, PAR periods, allocations, or money **must** have Vitest tests, including the edge cases listed in `docs/SPEC.md`.
+- Any logic touching codes, money, dates, or order status **must** have Vitest tests, including the edge cases listed in `docs/SPEC.md`.
 - Tests sit next to the code they test: `periods.ts` and `periods.test.ts` in the same folder.
 - Don't delete or weaken a failing test to make it pass. Fix the code or ask.
 
@@ -163,3 +162,5 @@ Settled choices. Don't re-argue these without a new reason; add a row when you m
 | 2026-10 | Employees enter their period total in the app. No Paylocity integration yet | Most staff are exempt and don't log hours in Paylocity, so there is nothing to import. Revisit if that changes                  |
 | 2026-10 | Store the PAR grid per day per grant                                        | The PAR is a daily grid, pay periods (biweekly) and PAR periods (semi-monthly) don't align, and auditors require daily variance |
 | 2026-10 | Sign in with Google Workspace                                               | Every employee has a Google work email                                                                                          |
+| 2026-11 | PAR stopped. Its code, spec, and samples are kept and marked, not deleted   | The client's executives are vetting outside tools for PARs. The work may come back                                              |
+| 2026-12 | Procurement tracks orders only: vendor links, no catalog, no stock counts   | That is the process the client walked through, twice. Nobody asked for stock                                                    |
