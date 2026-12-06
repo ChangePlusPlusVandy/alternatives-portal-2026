@@ -2,13 +2,14 @@
 
 An internal web app for **Alternatives**, a youth-services nonprofit, built by [Change++](https://changeplusplus.org) at Vanderbilt.
 
-Three tools, in priority order:
+Two tools, in priority order:
 
-| Tool            | What it does                                                                                                 |
-| --------------- | ------------------------------------------------------------------------------------------------------------ |
-| **PAR**         | Builds each employee's semi-monthly Personnel Activity Report, collects signatures, tracks who hasn't signed |
-| **Procurement** | Replaces the paper supply order form and the spreadsheet behind it                                           |
-| **Resources**   | One page of internal links, forms, and documents                                                             |
+| Tool            | What it does                                                                            |
+| --------------- | --------------------------------------------------------------------------------------- |
+| **Procurement** | Tracks each supply order from request to signed payment packet. Also called "inventory" |
+| **Resources**   | One page of internal links, forms, and documents                                        |
+
+A third tool, PAR, was stopped in November 2026. Its code and spec are still in the repo, marked as stopped. Don't build on them.
 
 What we're building and why: [`docs/SPEC.md`](docs/SPEC.md). Work items: Linear.
 
